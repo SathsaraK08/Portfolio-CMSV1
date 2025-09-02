@@ -1,0 +1,197 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String    @unique
+  emailVerified DateTime?
+  image         String?
+  password      String?
+  role          Role      @default(USER)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  accounts      Account[]
+  profile       Profile?
+  sessions      Session[]
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Profile {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  headline  String?
+  bio       String?
+  avatarUrl String?
+  resumeUrl String?
+  location  String?
+  github    String?
+  linkedin  String?
+  twitter   String?
+  website   String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Skill {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  level     Int      @default(50)
+  category  String?
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Project {
+  id          String   @id @default(cuid())
+  title       String
+  slug        String   @unique
+  description String?
+  techStack   String   @default("")
+  githubUrl   String?
+  liveUrl     String?
+  imageUrl    String?
+  gallery     String   @default("")
+  featured    Boolean  @default(false)
+  order       Int      @default(0)
+  published   Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Education {
+  id          String    @id @default(cuid())
+  institution String
+  degree      String
+  startDate   DateTime
+  endDate     DateTime?
+  description String?
+  logoUrl     String?
+  order       Int       @default(0)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model Certificate {
+  id           String    @id @default(cuid())
+  title        String
+  slug         String    @unique
+  issuer       String
+  issueDate    DateTime
+  expireDate   DateTime?
+  credentialId String?
+  imageUrl     String?
+  url          String?
+  tags         String    @default("")
+  order        Int       @default(0)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+}
+
+model Message {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  body      String
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model HomepageSettings {
+  id              String   @id @default(cuid())
+  profileName     String   @default("Alex Morgan")
+  profileInitials String   @default("AM")
+  heroTitle       String   @default("Full Stack Developer")
+  heroSubtitle    String   @default("Building amazing web experiences")
+  heroDescription String   @default("I'm a passionate developer with expertise in modern web technologies. I love creating beautiful, functional, and user-friendly applications.")
+  aboutSection    String   @default("I'm a passionate full-stack developer with over 3 years of experience creating digital solutions that make a difference.")
+  profileImage    String?
+  resumeUrl       String?
+  showStats       Boolean  @default(true)
+  statsProjects   Int      @default(50)
+  statsExperience Int      @default(3)
+  statsClients    Int      @default(25)
+  statsTech       Int      @default(15)
+  ctaPrimary      String   @default("View My Work")
+  ctaSecondary    String   @default("Contact Me")
+  socialGithub    String?
+  socialLinkedin  String?
+  socialTwitter   String?
+  socialEmail     String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@map("homepage_settings")
+}
+
+model FooterSettings {
+  id              String   @id @default(cuid())
+  companyName     String   @default("Alex Morgan")
+  description     String   @default("Full Stack Developer passionate about creating amazing web experiences.")
+  copyright       String   @default("© 2024 Alex Morgan. All rights reserved.")
+  showSocialLinks Boolean  @default(true)
+  showQuickLinks  Boolean  @default(true)
+  socialGithub    String?
+  socialLinkedin  String?
+  socialTwitter   String?
+  socialEmail     String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@map("footer_settings")
+}
+
+model AboutSettings {
+  id              String   @id @default(cuid())
+  title           String   @default("About Me")
+  subtitle        String   @default("Get to know me better")
+  description     String   @default("I'm a passionate developer with a love for creating amazing digital experiences.")
+  image           String?
+  skills          String   @default("JavaScript, TypeScript, React, Next.js, Node.js")
+  experience      String   @default("3+ years of experience in web development")
+  education       String   @default("Computer Science Graduate")
+  interests       String   @default("Web Development, UI/UX Design, Open Source")
+  downloadCV      String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@map("about_settings")
+}
+
+enum Role {
+  USER
+  ADMIN
+}
