@@ -10,6 +10,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { Switch } from '@/components/ui/switch'
 import { ModernImageUpload } from '@/components/ui/modern-image-upload'
 import { useToast } from '@/hooks/use-toast'
+import { Eye, Save, Settings } from "lucide-react";
 
 interface HomepageSettings {
   id?: string
