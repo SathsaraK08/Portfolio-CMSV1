@@ -2,26 +2,30 @@ import { NextRequest, NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
 import { messageSchema } from "@/lib/validations/message"
 import nodemailer from "nodemailer"
+import { getRedis } from "@/lib/redis"
 
-// Simple rate limiting store (in production, use Redis)
-const rateLimitStore = new Map<string, { count: number; resetTime: number }>()
-
-function checkRateLimit(ip: string): boolean {
-  const now = Date.now()
-  const windowMs = 15 * 60 * 1000 // 15 minutes
+// Simple rate limit: prefer Redis, fallback to in-memory
+const memoryStore = new Map<string, { count: number; resetTime: number }>()
+async function checkRateLimit(ip: string): Promise<boolean> {
+  const windowSec = 15 * 60
   const maxRequests = 5
+  const redis = await getRedis()
+  if (redis) {
+    const key = `ratelimit:contact:${ip}`
+    const current = await (redis as any).incr(key)
+    if (current === 1) {
+      await (redis as any).expire(key, windowSec)
+    }
+    return current <= maxRequests
+  }
 
-  const record = rateLimitStore.get(ip)
-  
+  const now = Date.now()
+  const record = memoryStore.get(ip)
   if (!record || now > record.resetTime) {
-    rateLimitStore.set(ip, { count: 1, resetTime: now + windowMs })
+    memoryStore.set(ip, { count: 1, resetTime: now + windowSec * 1000 })
     return true
   }
-  
-  if (record.count >= maxRequests) {
-    return false
-  }
-  
+  if (record.count >= maxRequests) return false
   record.count++
   return true
 }
@@ -30,7 +34,7 @@ export async function POST(request: NextRequest) {
   try {
     // Rate limiting
     const ip = request.ip || request.headers.get('x-forwarded-for') || 'unknown'
-    if (!checkRateLimit(ip)) {
+    if (!(await checkRateLimit(ip))) {
       return NextResponse.json({ error: "Too many requests" }, { status: 429 })
     }
 
@@ -51,7 +55,7 @@ export async function POST(request: NextRequest) {
     // Send email notification (if configured)
     try {
       if (process.env.SMTP_HOST && process.env.SMTP_USER) {
-        const transporter = nodemailer.createTransporter({
+        const transporter = nodemailer.createTransport({
           host: process.env.SMTP_HOST,
           port: parseInt(process.env.SMTP_PORT || '587'),
           secure: false,

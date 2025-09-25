@@ -1,0 +1,60 @@
+### Public APIs
+
+GET {{baseUrl}}/api/public/skills
+
+GET {{baseUrl}}/api/public/projects
+
+GET {{baseUrl}}/api/public/experience
+
+GET {{baseUrl}}/api/public/education
+
+GET {{baseUrl}}/api/public/certificates
+
+GET {{baseUrl}}/api/public/about
+
+### Contact (honeypot uses `website` field)
+POST {{baseUrl}}/api/public/contact
+Content-Type: application/json
+
+{
+  "name": "Jane Doe",
+  "email": "jane@example.com",
+  "body": "Hello! I love your work.",
+  "website": "" 
+}
+
+### Admin Auth
+POST {{baseUrl}}/api/auth/callback/credentials
+Content-Type: application/x-www-form-urlencoded
+
+email={{ADMIN_EMAIL}}&password={{ADMIN_PASSWORD}}&json=true
+
+### Admin: Skills
+GET {{baseUrl}}/api/admin/skills
+
+POST {{baseUrl}}/api/admin/skills
+Content-Type: application/json
+
+{
+  "name": "TypeScript",
+  "level": 90,
+  "category": "Frontend",
+  "order": 1
+}
+
+### Admin: Projects/Experience
+GET {{baseUrl}}/api/admin/projects
+GET {{baseUrl}}/api/admin/experience
+
+### Admin: Education
+GET {{baseUrl}}/api/admin/education
+
+### Admin: Certificates
+GET {{baseUrl}}/api/admin/certificates
+
+### Admin: Messages
+GET {{baseUrl}}/api/admin/messages
+
+### Cloudinary Signed Upload
+POST {{baseUrl}}/api/admin/uploads/sign
+

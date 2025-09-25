@@ -11,6 +11,7 @@ A production-ready personal portfolio with a full-featured Content Management Sy
 - **Email**: Contact form with Nodemailer SMTP
 - **UI**: Modern interface with Tailwind CSS and shadcn/ui
 - **Security**: Route protection, validation, and rate limiting
+- **Caching**: Optional Redis caching for public APIs and rate limiting
 
 ## Tech Stack
 
@@ -62,11 +63,13 @@ A production-ready personal portfolio with a full-featured Content Management Sy
    | `CLOUDINARY_API_KEY` | Cloudinary API key | ⚠️ |
    | `CLOUDINARY_API_SECRET` | Cloudinary API secret | ⚠️ |
    | `CLOUDINARY_UPLOAD_FOLDER` | Upload folder name | ⚠️ |
+   | `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME` | Cloudinary cloud (client) | ⚠️ |
    | `SMTP_HOST` | SMTP server host | ⚠️ |
    | `SMTP_PORT` | SMTP server port | ⚠️ |
    | `SMTP_USER` | SMTP username | ⚠️ |
    | `SMTP_PASS` | SMTP password | ⚠️ |
    | `SMTP_FROM` | From email address | ⚠️ |
+   | `REDIS_URL` | Redis URL for caching | ⚠️ |
 
    ✅ = Required, ⚠️ = Optional (features will be disabled if missing)
 
@@ -95,10 +98,17 @@ A production-ready personal portfolio with a full-featured Content Management Sy
 - `PATCH /api/admin/skills/:id` - Update skill
 - `DELETE /api/admin/skills/:id` - Delete skill
 - `POST /api/admin/projects` - Create project
+  (alias: `experience`)
 - `GET /api/admin/projects` - List projects
 - `GET /api/admin/projects/:id` - Get project
 - `PATCH /api/admin/projects/:id` - Update project
 - `DELETE /api/admin/projects/:id` - Delete project
+-
+- `POST /api/admin/experience` - Create experience (alias of projects)
+- `GET /api/admin/experience` - List experience
+- `GET /api/admin/experience/:id` - Get experience
+- `PATCH /api/admin/experience/:id` - Update experience
+- `DELETE /api/admin/experience/:id` - Delete experience
 - `POST /api/admin/education` - Create education
 - `GET /api/admin/education` - List education
 - `GET /api/admin/education/:id` - Get education
@@ -117,9 +127,14 @@ A production-ready personal portfolio with a full-featured Content Management Sy
 ### Public APIs
 - `GET /api/public/skills` - List skills
 - `GET /api/public/projects` - List projects
+ - `GET /api/public/experience` - List experience (alias of projects)
 - `GET /api/public/education` - List education
 - `GET /api/public/certificates` - List certificates
+ - `GET /api/public/about` - About content
 - `POST /api/public/contact` - Send contact message
+
+### API Examples
+- See `docs/api.http` for ready-to-run examples (VS Code REST Client compatible)
 
 ## Development Commands
 
@@ -155,6 +170,7 @@ npm run db:reset     # Reset database
 │   ├── auth.ts                 # NextAuth configuration
 │   ├── prisma.ts               # Prisma client
 │   ├── cloudinary.ts           # Cloudinary config
+│   ├── redis.ts                # Optional Redis helper
 │   └── utils.ts                # Utility functions
 ├── prisma/
 │   ├── schema.prisma           # Database schema
@@ -186,3 +202,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 ---
 
 Built with ❤️ using modern web technologies
+
+## Env Checklist
+
+Run `npm run check:env` to see required/optional variables detected at build/runtime.

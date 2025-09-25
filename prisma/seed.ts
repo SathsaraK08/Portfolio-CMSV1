@@ -48,7 +48,8 @@ async function main() {
   // Optional: seed skills safely if Skill.name is unique
   const skills = [
     { name: 'TypeScript', level: 90, category: 'Programming Languages', order: 1 },
-    { name: 'Next.js', level: 90, category: 'Frameworks', order: 2 }
+    { name: 'Next.js', level: 90, category: 'Frameworks', order: 2 },
+    { name: 'Prisma', level: 85, category: 'ORM', order: 3 },
   ]
   for (const s of skills) {
     try {
@@ -56,6 +57,96 @@ async function main() {
     } catch (e) {
       console.log(`Skill ${s.name} already exists or error:`, e)
     }
+  }
+
+  // Seed projects (experience)
+  const projects = [
+    {
+      title: 'Portfolio CMS',
+      slug: 'portfolio-cms',
+      description: 'A personal portfolio with a full-featured CMS built on Next.js.',
+      techStack: 'Next.js, TypeScript, Prisma, PostgreSQL, Tailwind',
+      githubUrl: 'https://github.com/example/portfolio-cms',
+      liveUrl: 'https://example.com',
+      featured: true,
+      order: 1,
+      published: true,
+    },
+    {
+      title: 'E-commerce Platform',
+      slug: 'ecommerce-platform',
+      description: 'Full-stack e-commerce app with cart, checkout, and admin dashboard.',
+      techStack: 'Next.js, PostgreSQL, Stripe',
+      githubUrl: 'https://github.com/example/ecommerce',
+      liveUrl: null,
+      featured: false,
+      order: 2,
+      published: true,
+    },
+  ]
+  for (const p of projects) {
+    try {
+      await prisma.project.upsert({ where: { slug: p.slug }, update: p as any, create: p as any })
+    } catch (e) {
+      console.log(`Project ${p.slug} already exists or error:`, e)
+    }
+  }
+
+  // Seed education
+  try {
+    await prisma.education.createMany({
+      data: [
+        {
+          institution: 'Tech University',
+          degree: 'B.Sc. Computer Science',
+          startDate: new Date('2018-09-01'),
+          endDate: new Date('2022-06-30'),
+          description: 'Focus on software engineering and web technologies',
+          order: 1,
+        },
+      ],
+      skipDuplicates: true,
+    })
+  } catch (e) {
+    console.log('Education already exists or error:', e)
+  }
+
+  // Seed certificates
+  const certificates = [
+    {
+      title: 'AWS Certified Cloud Practitioner',
+      slug: 'aws-cloud-practitioner',
+      issuer: 'Amazon Web Services',
+      issueDate: new Date('2023-01-15'),
+      url: 'https://aws.amazon.com/certification/',
+      tags: 'AWS,Cloud',
+      order: 1,
+    },
+    {
+      title: 'Google Analytics Certification',
+      slug: 'ga-certification',
+      issuer: 'Google',
+      issueDate: new Date('2022-08-20'),
+      url: 'https://analytics.google.com/',
+      tags: 'Analytics,Marketing',
+      order: 2,
+    },
+  ]
+  for (const c of certificates) {
+    try {
+      await prisma.certificate.upsert({ where: { slug: c.slug }, update: c as any, create: c as any })
+    } catch (e) {
+      console.log(`Certificate ${c.slug} already exists or error:`, e)
+    }
+  }
+
+  // Seed a sample message
+  try {
+    await prisma.message.create({
+      data: { name: 'Sample User', email: 'user@example.com', body: 'Hello, this is a sample message.' },
+    })
+  } catch (e) {
+    console.log('Sample message not created:', e)
   }
 
   console.log(`Seeded admin: ${adminEmail}`)

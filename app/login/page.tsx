@@ -37,6 +37,7 @@ export default function LoginPage() {
         const session = await getSession()
         if (session?.user?.role === 'ADMIN') {
           router.push("/admin")
+          router.refresh()
         } else {
           toast({
             title: "Error",
